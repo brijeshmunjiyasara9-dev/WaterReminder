@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Write app source files
         run: |
@@ -870,14 +870,29 @@ jobs:
           EOF_FILE
           echo 'MIIKYgIBAzCCCgwGCSqGSIb3DQEHAaCCCf0Eggn5MIIJ9TCCBbwGCSqGSIb3DQEHAaCCBa0EggWpMIIFpTCCBaEGCyqGSIb3DQEMCgECoIIFQDCCBTwwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFKO6yliUQRPmCQMcKctd/vNBA/I3AgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQ/G4Lu0nxQJSlarXiPsqMoASCBNDUYx7TsAtf1uBuiZHyb1XMChwxfK8kExz63VexDSdl2qlvo4rhIqthLy/yy7sxQrxkaGVqwETHDSFV1Z0NIO55fwQHbD/5XO1r33oq+1oPErZAx8qQvPdSIVOSh/lA1LBQTzyAFn9/lhHw03K4RNx3CYPgR55GI7ICqQrOVIFqqRYTYwYeRCytUYQG49uFUH/I7PbU1K8AnLcUr5ehGhtm0redbJz6U7Tb9VYMNNVxLwsRdpGFTwT+HUxqmcXn1hYB/svSwpEq68gKs1F3ZsSB+j0XZj3KtqGHbPr6ewPMu6rMb0eow9rua230ecEzvzKoLLMQzyAgIR3+l2wkt1tx1xhul1KMGPh3UpqYgMYBKVm9G0xEOU+i8E1GeBAFQE6ZTCA/DUXCa2ESAarlekU+VpwK0lB3Sro0gps3xj1FPGVtdNKQJ0lHZTsJgUZxge2uEjXbVDjkl+LStwGGM6ZT2i5ETiBE8qunWp5les80FKofGJ/WZSgwTM8Jk3KRuL/tHoRPVjrL49cmO0aKAlhZfHjR09TJMp1qYxhkks2oCNqwAV5i7DDEiu6J/h6sE4xsYhTLl0OzqWYh/+4vRt+7NDOVZZJPiClhk40hyF68lzImJvCPt+kjSSYyc/G8mgNU9no29+E/JbA3uuSi34twfM4hykFB47pbOV5bjYn2GWVarKILLtSWISJFvLHDMXSDgH9o1iemKC3xz+B9oHnfBaqypk6AR3n6+hVPjeCVmoOsvPiOF5R1+IcQnfYFTa8YeUbqJtQJbSEyyJQLLlSZYX7kFk4GTw07kO7IDAER0uMBznEwLZRTwtX7BsOkztCKFaPFWg4FCo3jzIAqPuZJORAYfTQwEKrdatfqh5MCk8VtrIkE88esr2xqcprShszZ/7EVPH7z2/uYW1/CF82CHjmbCUwacf4CKbjTIAlwRuh4wMDIlJI+ajfXXgCFqCOfVVlc3wEc8Dr7ZVEL0/ree1K9+5Ci56fLCmfLKrLazDAAT8Rv2xfzFhViaGOAsGVumj53XTY+QzDlqQG2M4+zIMsbXHsA41IPx+KBzs7mZEBDVHgX9X36HQBCBG8aY4ocAxD1ycW/C8+yqIum3tgabnDrNEzz3xmge7kLKAVT7fcWAQ43uAChjoeh2BoL28dJOrf1mryljs7P/oAJV1vwLRPiqffL0FDgYT6nSlLPZ5Z+uhT6xKgdOqJo7o4Zhe4PxTSzSuXAWjRoxRp5WThFui3NT6R7yd1HLGHgCDDYQ+iJhcisk1FoC39bV90PzT0bmHVg0E39X6JbwwUd3s9VzXj9P+z9DdDSeNrheo6L7RQGLA05aDgoIXI+8O8i2OlQdbtcsiZVIZHCrdmyOb798CD51K71uKIxq7qc6fi4DfrJnp9Vopv+DNP7ba1RA1BiF0f0SNdb7Jb0tbAI/kWY0qnq49yzB+ECFuV3DKxbnbctLBeWFNkCOToer+phE8fIfMloxjXaJI7I9N2hwae42wl7FBCiZy2PoN09Vq3YbrUhq/vSwL/HKRkXKRlCibVY2r5gLiRSqslgWTnkgMQek2OebGA+cuPKZLi1KuUrFvG2dN6+oWONpjwLG11Z47xxkrXqJM+iom3e05QCdc73H8ICBnkb22CFxNFd84n6KzFOMCkGCSqGSIb3DQEJFDEcHhoAdwBhAHQAZQByAHIAZQBtAGkAbgBkAGUAcjAhBgkqhkiG9w0BCRUxFAQSVGltZSAxNzk2MzY1MjQ2MzczMIIEMQYJKoZIhvcNAQcGoIIEIjCCBB4CAQAwggQXBgkqhkiG9w0BBwEwZgYJKoZIhvcNAQUNMFkwOAYJKoZIhvcNAQUMMCsEFIMV0bUIfiKuw8YrEv1njLJZcAIoAgInEAIBIDAMBggqhkiG9w0CCQUAMB0GCWCGSAFlAwQBKgQQfhJlYKfvcDEf4LCRo57tAYCCA6DF90CSXyplxnnjoAL6pHNhnNRNfCrO+rb6mCa6zVB7g6n5KT09b0KntYmewRPO2RTGBGI4uWbpBFOp69dAf7O2fdnODgM+9OALtBUd6rVaLgn+5v/adSwwVb8ZLFSZcEGPMetTXbRrJSH/q+EVw9dg2OOUPS8ppct0U0QXJqvJ5zCWbYQP9COEUtnNawkbmTt05zsnpWnBmc48U7/ZFO/PNvquAcxhc3Z3fO4gigGpB30O3/WfOdpO0oxbkR+XpEmjyeeS4bwqYmilSx+eyZL1utj7VPoEdtdYLc4JuDp1u4PDGjwhNroVr5HYLtpiIwhNcuP5bLjUz9Kv19zw77BVRy3rxUFRy+pdvssw/15KzD6OnWWWyc2cdd115GR5KceMx/9yULa+MTl0ulgqmCymcWepJiAh1pjimJ20nz5g4A48oqdbjRdQJ4vre5hFI2MjBpU5Apz3vxyVvsFNuG6m082xEcp7/Lb8RbDElAm6sFxQ7PiiUZNYkSpfVTq3YbSHnhkn1CrniC+SeYPtn+ygcEwPcTHrk/TQMClGMbmF/9ohHt6LRGjeTKxps7xj4PIs4b1FEVLiHzB+NkPPgC80iotgANblxlqM6hfElgPKrqP5OtGXq2x5RwY0vVkXZyicLsF2/80D0YV2yUiwUuAueymU5rHn2+PiF0IkgaXB4LuoTacURMFcTktVrYAqOYW04/GhrbG/jxV0gY3JHTghFVTKHT3FKWw+RTgMjCSA/StvXs9qGR/m0rqOfgYEwloAMLk85iQYB7iTjU4cPHaeTvPWZlhC04Ja64KFPNcpTHCywl1uy+FTPe07iisjgf9opRYX2SW7RGicOoMFzaOdDs9OhKw/Blnawx38MSHYoLnPNysHYKaZ/WKrebJs7FJ+c66ILDp8SJ5jtPWO6X3RGumC6GKe/4XongHEOBui5m1DXI9FbauWojc5JuhDtfDCYAbs46dcUVh3XUxEzL5YfxOsT8VE9j9MnqPibjPM/ZO8Ej+WOZBg+8QWgA9A0Vi0BQ+LtSV5XHTSKZLlvZUMkbVrJcBehAiZ2j7E71RQybt8by4gMVfK/29vj/6iKGf2s5YPsnyn/qM0+tx86Y4dFFbbujLz2YT6jimdDPpHMsi1RkQD3PqImoHNPWZqnUgy7Ho62c/QyQXdQtIdKf2xAF4TvRYQ4bwHpGdqz/WsYlJKByJ42h+S3xWeQ/UykxGg9rVQYtBmMQIollKEhTbFME0wMTANBglghkgBZQMEAgEFAAQgYO5AMMCdBi6RvwfwVUAvueFnGwbzVJ7yfzO0uIZzAs4EFMS9KWn2amuavlM2wYuI4pPLLSMkAgInEA==' | base64 -d > app/waterreminder.jks
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        run: |
+          if [ -z "$ANDROID_HOME" ] || [ ! -d "$ANDROID_HOME" ]; then
+            export ANDROID_HOME="$HOME/android-sdk"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            curl -sSL -o /tmp/cmdtools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            unzip -q /tmp/cmdtools.zip -d "$ANDROID_HOME/cmdline-tools"
+            mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          SDKM=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -n 1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '8.9'
 
@@ -887,7 +902,7 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/release/app-release.apk WaterReminder.apk
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: WaterReminder-apk
           path: WaterReminder.apk
