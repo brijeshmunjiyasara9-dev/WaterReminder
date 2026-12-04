@@ -1,0 +1,901 @@
+name: Build Water Reminder APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write app source files
+        run: |
+          cat > settings.gradle <<'EOF_FILE'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "WaterReminder"
+          include ':app'
+          EOF_FILE
+          cat > build.gradle <<'EOF_FILE'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF_FILE
+          cat > gradle.properties <<'EOF_FILE'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.nonTransitiveRClass=true
+          EOF_FILE
+          cat > .gitignore <<'EOF_FILE'
+          build/
+          app/build/
+          .gradle/
+          local.properties
+          *.iml
+          .idea/
+          EOF_FILE
+          mkdir -p app
+          cat > app/build.gradle <<'EOF_FILE'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.brijesh.waterreminder'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.brijesh.waterreminder'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              signingConfigs {
+                  release {
+                      storeFile file('waterreminder.jks')
+                      storePassword 'water123'
+                      keyAlias 'waterreminder'
+                      keyPassword 'water123'
+                  }
+              }
+
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.release
+                  }
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_11
+                  targetCompatibility JavaVersion.VERSION_11
+              }
+
+              lint {
+                  abortOnError false
+                  checkReleaseBuilds false
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main
+          cat > app/src/main/AndroidManifest.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+              <uses-permission
+                  android:name="android.permission.SCHEDULE_EXACT_ALARM"
+                  android:maxSdkVersion="32" />
+              <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <receiver
+                      android:name=".AlarmReceiver"
+                      android:exported="false" />
+
+                  <receiver
+                      android:name=".BootReceiver"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                          <action android:name="android.intent.action.TIME_SET" />
+                          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                      </intent-filter>
+                  </receiver>
+              </application>
+          </manifest>
+          EOF_FILE
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/strings.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Water Reminder</string>
+          </resources>
+          EOF_FILE
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/colors.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="icon_background">#1E88E5</color>
+          </resources>
+          EOF_FILE
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/icon_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF_FILE
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M54,30 C54,30 38,49 38,62 A16,16 0 0,0 70,62 C70,49 54,30 54,30 Z" />
+              <path
+                  android:fillColor="#FF90CAF9"
+                  android:pathData="M46,62 A8,8 0 0,0 54,70 L54,67 A5,5 0 0,1 49,62 Z" />
+          </vector>
+          EOF_FILE
+          mkdir -p app/src/main/res/drawable
+          cat > app/src/main/res/drawable/ic_stat_water.xml <<'EOF_FILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M12,2 C12,2 5,10.5 5,15 A7,7 0 0,0 19,15 C19,10.5 12,2 12,2 Z" />
+          </vector>
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/AlarmReceiver.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import android.app.Notification;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.drawable.Icon;
+
+          import java.util.Calendar;
+
+          /** Fires at each reminder time; also handles the "I drank" button on the notification. */
+          public class AlarmReceiver extends BroadcastReceiver {
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  String action = intent.getAction();
+
+                  if (ReminderScheduler.ACTION_DRANK.equals(action)) {
+                      Prefs.addGlass(context);
+                      NotificationManager nm = context.getSystemService(NotificationManager.class);
+                      if (nm != null) nm.cancel(ReminderScheduler.NOTIFICATION_ID);
+                      return;
+                  }
+
+                  if (ReminderScheduler.ACTION_REMIND.equals(action)) {
+                      Calendar now = Calendar.getInstance();
+                      if (Prefs.isEnabled(context) && Schedule.isInsideWindow(now)) {
+                          showNotification(context, now);
+                      }
+                      ReminderScheduler.scheduleNext(context);
+                  }
+              }
+
+              public static void showNotification(Context context, Calendar now) {
+                  ReminderScheduler.createChannel(context);
+
+                  int month = now.get(Calendar.MONTH);
+                  int ml = Schedule.mlPerGlass(month);
+                  int[] pos = Schedule.slotPosition(now);
+                  int done = Prefs.glassesToday(context);
+
+                  Intent open = new Intent(context, MainActivity.class);
+                  open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                  PendingIntent openPi = PendingIntent.getActivity(context, 1, open,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+                  Intent drank = new Intent(context, AlarmReceiver.class);
+                  drank.setAction(ReminderScheduler.ACTION_DRANK);
+                  PendingIntent drankPi = PendingIntent.getBroadcast(context, 2, drank,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+                  Notification.Action drankAction = new Notification.Action.Builder(
+                          Icon.createWithResource(context, R.drawable.ic_stat_water),
+                          "I drank ✓", drankPi).build();
+
+                  String text = "Drink about " + ml + " ml now (reminder " + pos[0] + " of " + pos[1]
+                          + "). Today: " + done + " glasses.";
+
+                  Notification n = new Notification.Builder(context, ReminderScheduler.CHANNEL_ID)
+                          .setSmallIcon(R.drawable.ic_stat_water)
+                          .setContentTitle("Time to drink water 💧")
+                          .setContentText(text)
+                          .setStyle(new Notification.BigTextStyle().bigText(text))
+                          .setContentIntent(openPi)
+                          .addAction(drankAction)
+                          .setAutoCancel(true)
+                          .setCategory(Notification.CATEGORY_REMINDER)
+                          .build();
+
+                  NotificationManager nm = context.getSystemService(NotificationManager.class);
+                  if (nm != null) {
+                      try {
+                          nm.notify(ReminderScheduler.NOTIFICATION_ID, n);
+                      } catch (SecurityException ignored) {
+                          // Notification permission not given yet.
+                      }
+                  }
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/BootReceiver.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          /** Sets the reminders again after a restart, an app update, or a time/date change. */
+          public class BootReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  ReminderScheduler.createChannel(context);
+                  ReminderScheduler.scheduleNext(context);
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/MainActivity.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import android.app.Activity;
+          import android.content.ActivityNotFoundException;
+          import android.content.Intent;
+          import android.content.pm.PackageManager;
+          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.PowerManager;
+          import android.provider.Settings;
+          import android.util.TypedValue;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.LinearLayout;
+          import android.widget.ScrollView;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import java.text.SimpleDateFormat;
+          import java.util.Calendar;
+          import java.util.Date;
+          import java.util.List;
+          import java.util.Locale;
+
+          public class MainActivity extends Activity {
+
+              private static final String PERM_NOTIFY = "android.permission.POST_NOTIFICATIONS";
+              private static final int BLUE = Color.parseColor("#1E88E5");
+              private static final int DARK = Color.parseColor("#263238");
+              private static final int GREY = Color.parseColor("#607D8B");
+
+              private TextView dateText, seasonText, progressText, nextText, scheduleText;
+              private Button toggleButton, drinkButton, batteryButton;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  ReminderScheduler.createChannel(this);
+                  setContentView(buildUi());
+
+                  if (Build.VERSION.SDK_INT >= 33
+                          && checkSelfPermission(PERM_NOTIFY) != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{PERM_NOTIFY}, 1);
+                  }
+                  ReminderScheduler.scheduleNext(this);
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  refresh();
+              }
+
+              @Override
+              public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+                  super.onRequestPermissionsResult(requestCode, permissions, results);
+                  if (results.length > 0 && results[0] != PackageManager.PERMISSION_GRANTED) {
+                      Toast.makeText(this,
+                              "Please allow notifications, otherwise reminders cannot appear.",
+                              Toast.LENGTH_LONG).show();
+                  }
+              }
+
+              // ---------- UI ----------
+
+              private int dp(int v) {
+                  return Math.round(TypedValue.applyDimension(
+                          TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+              }
+
+              private TextView text(float sp, int color, boolean bold) {
+                  TextView t = new TextView(this);
+                  t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+                  t.setTextColor(color);
+                  if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+                  t.setPadding(0, dp(4), 0, dp(4));
+                  return t;
+              }
+
+              private LinearLayout card() {
+                  LinearLayout box = new LinearLayout(this);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  box.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(Color.WHITE);
+                  bg.setCornerRadius(dp(14));
+                  box.setBackground(bg);
+                  box.setElevation(dp(2));
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                  lp.setMargins(0, dp(8), 0, dp(8));
+                  box.setLayoutParams(lp);
+                  return box;
+              }
+
+              private Button button(String label, int color) {
+                  Button b = new Button(this);
+                  b.setText(label);
+                  b.setAllCaps(false);
+                  b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+                  b.setTextColor(Color.WHITE);
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(color);
+                  bg.setCornerRadius(dp(10));
+                  b.setBackground(bg);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                          LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
+                  lp.setMargins(0, dp(6), 0, dp(6));
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+
+              private View buildUi() {
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.setBackgroundColor(Color.parseColor("#E3F2FD"));
+
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  root.setPadding(dp(16), dp(16), dp(16), dp(24));
+                  scroll.addView(root);
+
+                  TextView title = text(26, BLUE, true);
+                  title.setText("💧 Water Reminder");
+                  title.setGravity(Gravity.CENTER_HORIZONTAL);
+                  root.addView(title);
+
+                  dateText = text(16, GREY, false);
+                  dateText.setGravity(Gravity.CENTER_HORIZONTAL);
+                  root.addView(dateText);
+
+                  LinearLayout c1 = card();
+                  seasonText = text(18, DARK, false);
+                  c1.addView(seasonText);
+                  root.addView(c1);
+
+                  LinearLayout c2 = card();
+                  progressText = text(22, BLUE, true);
+                  nextText = text(18, DARK, false);
+                  c2.addView(progressText);
+                  c2.addView(nextText);
+                  root.addView(c2);
+
+                  drinkButton = button("I drank a glass", BLUE);
+                  drinkButton.setOnClickListener(v -> {
+                      Prefs.addGlass(this);
+                      refresh();
+                  });
+                  root.addView(drinkButton);
+
+                  Button undo = button("Undo last glass", GREY);
+                  undo.setOnClickListener(v -> {
+                      Prefs.undoGlass(this);
+                      refresh();
+                  });
+                  root.addView(undo);
+
+                  toggleButton = button("", Color.parseColor("#43A047"));
+                  toggleButton.setOnClickListener(v -> {
+                      boolean on = !Prefs.isEnabled(this);
+                      Prefs.setEnabled(this, on);
+                      if (on) {
+                          ReminderScheduler.scheduleNext(this);
+                      } else {
+                          ReminderScheduler.cancel(this);
+                      }
+                      refresh();
+                  });
+                  root.addView(toggleButton);
+
+                  Button test = button("Send a test reminder now", Color.parseColor("#00897B"));
+                  test.setOnClickListener(v -> {
+                      if (Build.VERSION.SDK_INT >= 33
+                              && checkSelfPermission(PERM_NOTIFY) != PackageManager.PERMISSION_GRANTED) {
+                          requestPermissions(new String[]{PERM_NOTIFY}, 1);
+                          return;
+                      }
+                      AlarmReceiver.showNotification(this, Calendar.getInstance());
+                  });
+                  root.addView(test);
+
+                  batteryButton = button("Keep reminders working in background",
+                          Color.parseColor("#F57C00"));
+                  batteryButton.setOnClickListener(v -> askBatteryExemption());
+                  root.addView(batteryButton);
+
+                  LinearLayout c3 = card();
+                  TextView schedTitle = text(18, DARK, true);
+                  schedTitle.setText("Today's reminder times");
+                  c3.addView(schedTitle);
+                  scheduleText = text(17, DARK, false);
+                  scheduleText.setLineSpacing(0, 1.2f);
+                  c3.addView(scheduleText);
+                  root.addView(c3);
+
+                  LinearLayout c4 = card();
+                  TextView info = text(15, GREY, false);
+                  info.setText("Reminders run from 7:45 AM to 11:00 PM. The gap between reminders "
+                          + "changes by itself with the Indian season, using your phone's date:\n\n"
+                          + "• Summer (Apr–Jun): every 60 min, about 3.5 L a day\n"
+                          + "• March, Monsoon (Jul–Sep), October: every 75 min, about 3 L a day\n"
+                          + "• November and Winter (Nov–Feb): every 90 min, about 2.5 L a day\n\n"
+                          + "Drink more if you exercise, work outdoors or feel thirsty. "
+                          + "If a doctor has told you to limit fluids, follow their advice.");
+                  c4.addView(info);
+                  root.addView(c4);
+
+                  return scroll;
+              }
+
+              // ---------- Data ----------
+
+              private void refresh() {
+                  Calendar now = Calendar.getInstance();
+                  int month = now.get(Calendar.MONTH);
+                  List<Integer> slots = Schedule.slotsForMonth(month);
+                  int ml = Schedule.mlPerGlass(month);
+                  int done = Prefs.glassesToday(this);
+
+                  dateText.setText(new SimpleDateFormat("EEEE, d MMMM yyyy", Locale.ENGLISH)
+                          .format(now.getTime()));
+
+                  seasonText.setText("Season: " + Schedule.seasonName(month)
+                          + "\nReminder every " + Schedule.intervalMinutes(month) + " minutes"
+                          + "\nDaily goal: about " + (Schedule.dailyTargetMl(month) / 1000f) + " L"
+                          + "\n" + slots.size() + " glasses of about " + ml + " ml");
+
+                  progressText.setText("Today: " + done + " / " + slots.size() + " glasses  ("
+                          + (done * ml) + " ml)");
+
+                  boolean on = Prefs.isEnabled(this);
+                  long next = Prefs.nextTime(this);
+                  if (on && next > 0) {
+                      nextText.setText("Next reminder: " + new SimpleDateFormat(
+                              "h:mm a, EEE d MMM", Locale.ENGLISH).format(new Date(next)));
+                  } else {
+                      nextText.setText("Reminders are OFF");
+                  }
+
+                  toggleButton.setText(on ? "Turn reminders OFF" : "Turn reminders ON");
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(on ? Color.parseColor("#E53935") : Color.parseColor("#43A047"));
+                  bg.setCornerRadius(dp(10));
+                  toggleButton.setBackground(bg);
+
+                  PowerManager pm = getSystemService(PowerManager.class);
+                  boolean exempt = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+                  batteryButton.setVisibility(exempt ? View.GONE : View.VISIBLE);
+
+                  int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+                  StringBuilder sb = new StringBuilder();
+                  boolean markedNext = false;
+                  for (int i = 0; i < slots.size(); i++) {
+                      int s = slots.get(i);
+                      String mark;
+                      if (s <= nowMin) {
+                          mark = "✓ ";
+                      } else if (!markedNext) {
+                          mark = "▶ ";
+                          markedNext = true;
+                      } else {
+                          mark = "• ";
+                      }
+                      sb.append(mark).append(Schedule.formatTime(s));
+                      if (i < slots.size() - 1) sb.append("\n");
+                  }
+                  scheduleText.setText(sb.toString());
+              }
+
+              private void askBatteryExemption() {
+                  try {
+                      Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                      i.setData(Uri.parse("package:" + getPackageName()));
+                      startActivity(i);
+                  } catch (ActivityNotFoundException e) {
+                      try {
+                          startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                      } catch (ActivityNotFoundException ignored) {
+                          Toast.makeText(this, "Open Settings > Battery and allow Water Reminder.",
+                                  Toast.LENGTH_LONG).show();
+                      }
+                  }
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/Prefs.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+
+          /** Small saved settings: on/off switch, glasses drunk today, next reminder time. */
+          public final class Prefs {
+
+              private static final String FILE = "water_prefs";
+              private static final String KEY_ENABLED = "enabled";
+              private static final String KEY_COUNT = "count";
+              private static final String KEY_COUNT_DAY = "count_day";
+              private static final String KEY_NEXT = "next_time";
+
+              private Prefs() {}
+
+              private static SharedPreferences sp(Context c) {
+                  return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+              }
+
+              private static String today() {
+                  return new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+              }
+
+              public static boolean isEnabled(Context c) {
+                  return sp(c).getBoolean(KEY_ENABLED, true);
+              }
+
+              public static void setEnabled(Context c, boolean on) {
+                  sp(c).edit().putBoolean(KEY_ENABLED, on).apply();
+              }
+
+              public static int glassesToday(Context c) {
+                  SharedPreferences p = sp(c);
+                  if (!today().equals(p.getString(KEY_COUNT_DAY, ""))) return 0;
+                  return p.getInt(KEY_COUNT, 0);
+              }
+
+              public static int addGlass(Context c) {
+                  int n = glassesToday(c) + 1;
+                  sp(c).edit().putString(KEY_COUNT_DAY, today()).putInt(KEY_COUNT, n).apply();
+                  return n;
+              }
+
+              public static void undoGlass(Context c) {
+                  int n = Math.max(0, glassesToday(c) - 1);
+                  sp(c).edit().putString(KEY_COUNT_DAY, today()).putInt(KEY_COUNT, n).apply();
+              }
+
+              public static long nextTime(Context c) {
+                  return sp(c).getLong(KEY_NEXT, 0L);
+              }
+
+              public static void setNextTime(Context c, long t) {
+                  sp(c).edit().putLong(KEY_NEXT, t).apply();
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/ReminderScheduler.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import android.app.AlarmManager;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.media.RingtoneManager;
+
+          import java.util.Calendar;
+
+          /** Keeps exactly one alarm set: the next reminder slot. */
+          public final class ReminderScheduler {
+
+              public static final String CHANNEL_ID = "water_reminder_channel";
+              public static final String ACTION_REMIND = "com.brijesh.waterreminder.REMIND";
+              public static final String ACTION_DRANK = "com.brijesh.waterreminder.DRANK";
+              public static final int NOTIFICATION_ID = 1001;
+
+              private ReminderScheduler() {}
+
+              public static void createChannel(Context c) {
+                  NotificationManager nm = c.getSystemService(NotificationManager.class);
+                  if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
+                  NotificationChannel ch = new NotificationChannel(
+                          CHANNEL_ID, "Water reminders", NotificationManager.IMPORTANCE_HIGH);
+                  ch.setDescription("Reminds you to drink water during the day");
+                  ch.enableVibration(true);
+                  ch.setVibrationPattern(new long[]{0, 300, 200, 300});
+                  ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                          new AudioAttributes.Builder()
+                                  .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build());
+                  nm.createNotificationChannel(ch);
+              }
+
+              private static PendingIntent alarmIntent(Context c) {
+                  Intent i = new Intent(c, AlarmReceiver.class);
+                  i.setAction(ACTION_REMIND);
+                  return PendingIntent.getBroadcast(c, 0, i,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              /** Cancel any old alarm and set the next one (or none if reminders are off). */
+              public static void scheduleNext(Context c) {
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  if (am == null) return;
+                  PendingIntent pi = alarmIntent(c);
+                  am.cancel(pi);
+
+                  if (!Prefs.isEnabled(c)) {
+                      Prefs.setNextTime(c, 0L);
+                      return;
+                  }
+
+                  Calendar next = Schedule.nextReminder(Calendar.getInstance());
+                  long when = next.getTimeInMillis();
+                  try {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                  } catch (SecurityException e) {
+                      // Exact alarms not allowed on this phone: use a near-exact alarm instead.
+                      am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
+                  }
+                  Prefs.setNextTime(c, when);
+              }
+
+              public static void cancel(Context c) {
+                  AlarmManager am = c.getSystemService(AlarmManager.class);
+                  if (am != null) am.cancel(alarmIntent(c));
+                  Prefs.setNextTime(c, 0L);
+              }
+          }
+          EOF_FILE
+          mkdir -p app/src/main/java/com/brijesh/waterreminder
+          cat > app/src/main/java/com/brijesh/waterreminder/Schedule.java <<'EOF_FILE'
+          package com.brijesh.waterreminder;
+
+          import java.util.ArrayList;
+          import java.util.Calendar;
+          import java.util.List;
+
+          /**
+           * Season-aware drinking schedule for India.
+           * Window: 7:45 AM to 11:00 PM, taken from the phone's own date and time.
+           *
+           * Seasons (India):
+           *   Winter        : Dec, Jan, Feb        -> every 90 min, about 2.5 L a day
+           *   Summer        : Mar (warming), Apr, May, Jun -> every 60 min, about 3.5 L a day
+           *   Monsoon       : Jul, Aug, Sep        -> every 75 min, about 3.0 L a day
+           *   Post-monsoon  : Oct (75 min, 3 L), Nov (90 min, 2.5 L)
+           */
+          public final class Schedule {
+
+              public static final int START_MINUTE = 7 * 60 + 45; // 7:45 AM
+              public static final int END_MINUTE = 23 * 60;       // 11:00 PM
+
+              private Schedule() {}
+
+              /** Calendar.MONTH (0 = January ... 11 = December) -> gap between reminders in minutes. */
+              private static final int[] INTERVAL = {
+                      90, // Jan  winter
+                      90, // Feb  winter
+                      75, // Mar  spring / early summer
+                      60, // Apr  summer
+                      60, // May  peak summer
+                      60, // Jun  summer / monsoon onset
+                      75, // Jul  monsoon
+                      75, // Aug  monsoon
+                      75, // Sep  monsoon (humid)
+                      75, // Oct  post-monsoon (October heat)
+                      90, // Nov  post-monsoon
+                      90  // Dec  winter
+              };
+
+              /** Daily water target in ml for each month. */
+              private static final int[] TARGET_ML = {
+                      2500, 2500, 3000, 3500, 3500, 3500,
+                      3000, 3000, 3000, 3000, 2500, 2500
+              };
+
+              public static String seasonName(int month) {
+                  switch (month) {
+                      case Calendar.DECEMBER:
+                      case Calendar.JANUARY:
+                      case Calendar.FEBRUARY:
+                          return "Winter";
+                      case Calendar.MARCH:
+                          return "Spring / early summer";
+                      case Calendar.APRIL:
+                      case Calendar.MAY:
+                      case Calendar.JUNE:
+                          return "Summer";
+                      case Calendar.JULY:
+                      case Calendar.AUGUST:
+                      case Calendar.SEPTEMBER:
+                          return "Monsoon";
+                      default:
+                          return "Post-monsoon";
+                  }
+              }
+
+              public static int intervalMinutes(int month) {
+                  return INTERVAL[month];
+              }
+
+              public static int dailyTargetMl(int month) {
+                  return TARGET_ML[month];
+              }
+
+              /** All reminder times (minutes after midnight) for a day in the given month. */
+              public static List<Integer> slotsForMonth(int month) {
+                  List<Integer> slots = new ArrayList<>();
+                  int step = INTERVAL[month];
+                  for (int m = START_MINUTE; m <= END_MINUTE; m += step) {
+                      slots.add(m);
+                  }
+                  return slots;
+              }
+
+              /** Water per reminder, rounded to the nearest 25 ml. */
+              public static int mlPerGlass(int month) {
+                  int count = slotsForMonth(month).size();
+                  int ml = TARGET_ML[month] / count;
+                  return Math.round(ml / 25f) * 25;
+              }
+
+              /** Next reminder strictly after "now". Uses tomorrow's month if the day is over. */
+              public static Calendar nextReminder(Calendar now) {
+                  Calendar day = (Calendar) now.clone();
+                  for (int i = 0; i < 2; i++) {
+                      int month = day.get(Calendar.MONTH);
+                      for (int slot : slotsForMonth(month)) {
+                          Calendar c = (Calendar) day.clone();
+                          c.set(Calendar.HOUR_OF_DAY, slot / 60);
+                          c.set(Calendar.MINUTE, slot % 60);
+                          c.set(Calendar.SECOND, 0);
+                          c.set(Calendar.MILLISECOND, 0);
+                          if (c.getTimeInMillis() > now.getTimeInMillis()) {
+                              return c;
+                          }
+                      }
+                      day.add(Calendar.DAY_OF_MONTH, 1);
+                  }
+                  // Not reachable, kept for safety.
+                  Calendar c = (Calendar) now.clone();
+                  c.add(Calendar.HOUR_OF_DAY, 1);
+                  return c;
+              }
+
+              /** Position (1-based) of this reminder within its day, and total for that day. */
+              public static int[] slotPosition(Calendar when) {
+                  List<Integer> slots = slotsForMonth(when.get(Calendar.MONTH));
+                  int minute = when.get(Calendar.HOUR_OF_DAY) * 60 + when.get(Calendar.MINUTE);
+                  int pos = 0;
+                  for (int i = 0; i < slots.size(); i++) {
+                      if (slots.get(i) <= minute) pos = i + 1;
+                  }
+                  return new int[]{Math.max(pos, 1), slots.size()};
+              }
+
+              public static boolean isInsideWindow(Calendar c) {
+                  int minute = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+                  return minute >= START_MINUTE - 5 && minute <= END_MINUTE + 5;
+              }
+
+              public static String formatTime(int minuteOfDay) {
+                  int h = minuteOfDay / 60;
+                  int m = minuteOfDay % 60;
+                  String ampm = h < 12 ? "AM" : "PM";
+                  int h12 = h % 12 == 0 ? 12 : h % 12;
+                  return h12 + ":" + (m < 10 ? "0" : "") + m + " " + ampm;
+              }
+          }
+          EOF_FILE
+          echo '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' | base64 -d > app/waterreminder.jks
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk WaterReminder.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WaterReminder-apk
+          path: WaterReminder.apk
+
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Water Reminder (build ${{ github.run_number }})
+          body: Download WaterReminder.apk below and open it on your Android phone to install.
+          files: WaterReminder.apk
